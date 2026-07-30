@@ -41,6 +41,16 @@ public final class OwoUIPipelines {
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
         .build();
 
+    /**
+     * Equivalent fan/strip-free variant of {@link #GUI_TRIANGLE_FAN} and {@link #GUI_TRIANGLE_STRIP}, used
+     * as a fallback when VulkanMod is present. See {@link io.wispforest.owo.compat.vulkanmod.VulkanModCompat}
+     * for why the fan/strip pipelines are unsafe in that environment.
+     */
+    public static final RenderPipeline GUI_TRIANGLES = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
+        .withLocation(Identifier.fromNamespaceAndPath("owo", "pipeline/gui_triangles"))
+        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
+        .build();
+
     public static final RenderPipeline GUI_TEXTURED_NO_BLEND = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
         .withLocation(Identifier.fromNamespaceAndPath("owo", "pipeline/gui_textured"))
         .withoutBlend()
@@ -52,6 +62,7 @@ public final class OwoUIPipelines {
         RenderPipelines.register(GUI_BLUR);
         RenderPipelines.register(GUI_TRIANGLE_FAN);
         RenderPipelines.register(GUI_TRIANGLE_STRIP);
+        RenderPipelines.register(GUI_TRIANGLES);
         RenderPipelines.register(GUI_TEXTURED_NO_BLEND);
     }
 }

@@ -2,6 +2,7 @@ package io.wispforest.owo.ui.core;
 
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import io.wispforest.owo.compat.vulkanmod.VulkanModCompat;
 import io.wispforest.owo.mixin.ui.access.GuiGraphicsAccessor;
 import io.wispforest.owo.ui.event.WindowResizeCallback;
 import io.wispforest.owo.ui.renderstate.CircleElementRenderState;
@@ -198,11 +199,11 @@ public class OwoUIGraphics extends GuiGraphics {
     }
 
     public void drawCircle(int centerX, int centerY, int segments, double radius, Color color) {
-        drawCircle(OwoUIPipelines.GUI_TRIANGLE_FAN, centerX, centerY, segments, radius, color);
+        drawCircle(defaultFanPipeline(), centerX, centerY, segments, radius, color);
     }
 
     public void drawCircle(int centerX, int centerY, double angleFrom, double angleTo, int segments, double radius, Color color) {
-        drawCircle(OwoUIPipelines.GUI_TRIANGLE_FAN, centerX, centerY, angleFrom, angleTo, segments, radius, color);
+        drawCircle(defaultFanPipeline(), centerX, centerY, angleFrom, angleTo, segments, radius, color);
     }
 
     public void drawCircle(RenderPipeline pipeline, int centerX, int centerY, int segments, double radius, Color color) {
@@ -221,11 +222,11 @@ public class OwoUIGraphics extends GuiGraphics {
     }
 
     public void drawRing(int centerX, int centerY, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
-        drawRing(OwoUIPipelines.GUI_TRIANGLE_STRIP, centerX, centerY, segments, innerRadius, outerRadius, innerColor, outerColor);
+        drawRing(defaultStripPipeline(), centerX, centerY, segments, innerRadius, outerRadius, innerColor, outerColor);
     }
 
     public void drawRing(int centerX, int centerY, double angleFrom, double angleTo, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
-        drawRing(OwoUIPipelines.GUI_TRIANGLE_STRIP, centerX, centerY, angleFrom, angleTo, segments, innerRadius, outerRadius, innerColor, outerColor);
+        drawRing(defaultStripPipeline(), centerX, centerY, angleFrom, angleTo, segments, innerRadius, outerRadius, innerColor, outerColor);
     }
 
     public void drawRing(RenderPipeline pipeline, int centerX, int centerY, int segments, double innerRadius, double outerRadius, Color innerColor, Color outerColor) {
@@ -242,6 +243,24 @@ public class OwoUIGraphics extends GuiGraphics {
             this.scissorStack.peek(),
             centerX, centerY, angleFrom, angleTo, segments, innerRadius, outerRadius, innerColor, outerColor
         ));
+    }
+
+    /**
+     * The pipeline used by the no-pipeline {@code drawCircle} overloads. Falls back to
+     * {@link OwoUIPipelines#GUI_TRIANGLES} under VulkanMod, whose GUI renderer miscalculates
+     * vertex counts for {@code TRIANGLE_FAN} pipelines - see {@link VulkanModCompat}.
+     */
+    private static RenderPipeline defaultFanPipeline() {
+        return VulkanModCompat.LOADED ? OwoUIPipelines.GUI_TRIANGLES : OwoUIPipelines.GUI_TRIANGLE_FAN;
+    }
+
+    /**
+     * The pipeline used by the no-pipeline {@code drawRing} overloads. Falls back to
+     * {@link OwoUIPipelines#GUI_TRIANGLES} under VulkanMod, whose GUI renderer miscalculates
+     * vertex counts for {@code TRIANGLE_STRIP} pipelines - see {@link VulkanModCompat}.
+     */
+    private static RenderPipeline defaultStripPipeline() {
+        return VulkanModCompat.LOADED ? OwoUIPipelines.GUI_TRIANGLES : OwoUIPipelines.GUI_TRIANGLE_STRIP;
     }
 
     public void drawTooltip(Font textRenderer, int x, int y, List<ClientTooltipComponent> components) {
